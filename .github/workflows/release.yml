@@ -37,8 +37,8 @@ jobs:
       - name: Zip the app too
         run: |
           cd target/release/bundle
-          ditto -c -k --keepParent ferris-git.app "ferris-git-${GITHUB_REF_NAME#v}.zip"
-          shasum -a 256 "ferris-git-${GITHUB_REF_NAME#v}.zip" > "ferris-git-${GITHUB_REF_NAME#v}.zip.sha256"
+          ditto -c -k --keepParent rust-git-gui.app "rust-git-gui-${GITHUB_REF_NAME#v}.zip"
+          shasum -a 256 "rust-git-gui-${GITHUB_REF_NAME#v}.zip" > "rust-git-gui-${GITHUB_REF_NAME#v}.zip.sha256"
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -47,14 +47,14 @@ jobs:
           cat > notes.md <<'NOTES'
           This build is ad-hoc signed, not notarized. On first launch macOS
           blocks it: open System Settings → Privacy & Security and choose
-          "Open Anyway" for ferris-git (or run
-          `xattr -dr com.apple.quarantine /Applications/ferris-git.app`).
+          "Open Anyway" for rust-git-gui (or run
+          `xattr -dr com.apple.quarantine /Applications/rust-git-gui.app`).
           Check the download against the `.sha256` file with
           `shasum -a 256 -c <file>.sha256`.
           NOTES
           gh release create "${GITHUB_REF_NAME}" \
-            --title "ferris-git ${GITHUB_REF_NAME}" \
+            --title "rust-git-gui ${GITHUB_REF_NAME}" \
             --notes-file notes.md \
             --verify-tag \
-            ferris-git-*.dmg ferris-git-*.dmg.sha256 \
-            ferris-git-*.zip ferris-git-*.zip.sha256
+            rust-git-gui-*.dmg rust-git-gui-*.dmg.sha256 \
+            rust-git-gui-*.zip rust-git-gui-*.zip.sha256

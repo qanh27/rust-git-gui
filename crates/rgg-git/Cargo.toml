@@ -1,0 +1,28 @@
+[package]
+name = "rgg-git"
+description = "Git access for rust-git-gui: gix reads and the git CLI runner"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+rgg-core.workspace = true
+smallvec.workspace = true
+gix.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+insta.workspace = true
+rgg-testutil = { path = "../rgg-testutil" }
+rgg-graph = { path = "../rgg-graph" }
+rgg-diff.workspace = true
+proptest.workspace = true
+gix.workspace = true

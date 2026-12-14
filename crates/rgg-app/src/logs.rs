@@ -1,0 +1,126 @@
+//! The app's log: one file per launch in `<data dir>/logs/`, the last few
+//! kept. Every line passes through [`rgg_core::redact`] on its way to disk, so a
+//! token in a remote URL never lands in a file.
+
+use std::fs::File;
+use std::io::{self, Write};
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+
+/// Old logs kept besides the current one.
+pub const KEEP: usize = 5;
+const NAME: &str = "rust-git-gui";
+
+/// Where logs go: `logs/` next to the app's state (`RGG_STATE_DIR`
+/// overrides it). Snapshot builds log only with that set.
+pub fn dir() -> Option<PathBuf> {
+    if let Some(dir) = std::env::var_os("RGG_STATE_DIR") {
+        return Some(PathBuf::from(dir).join("logs"));
+    }
+    if cfg!(feature = "snapshot") {
+        return None;
+    }
+    directories::ProjectDirs::from("", "", "rust-git-gui").map(|d| d.data_dir().join("logs"))
+}
+
+pub fn current(dir: &Path) -> PathBuf {
+    dir.join(format!("{NAME}.log"))
+}
+
+fn numbered(dir: &Path, n: usize) -> PathBuf {
+    dir.join(format!("{NAME}.{n}.log"))
+}
+
+/// Start a new log: `rust-git-gui.log` becomes `.1.log`, `.1` becomes `.2`,
+/// and so on; the oldest past `keep` goes.
+pub fn rotate(dir: &Path, keep: usize) -> io::Result<()> {
+    std::fs::create_dir_all(dir)?;
+    let _ = std::fs::remove_file(numbered(dir, keep));
+    for n in (1..keep).rev() {
+        let from = numbered(dir, n);
+        if from.exists() {
+            std::fs::rename(&from, numbered(dir, n + 1))?;
+        }
+    }
+    let now = current(dir);
+    if now.exists() {
+        if keep == 0 {
+            std::fs::remove_file(&now)?;
+        } else {
+            std::fs::rename(&now, numbered(dir, 1))?;
+        }
+    }
+    Ok(())
+}
+
+/// A file that redacts what is written to it. The formatter writes each
+/// event in one call, so a URL is never split across writes.
+struct Redacting(File);
+
+impl Write for Redacting {
+    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+        let text = String::from_utf8_lossy(buf);
+        self.0.write_all(rgg_core::redact(&text).as_bytes())?;
+        Ok(buf.len())
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        self.0.flush()
+    }
+}
+
+/// Log to a new file in [`dir`] (or stderr when there is none). `RUST_LOG`
+/// sets the level; the default is info.
+pub fn init() {
+    use tracing_subscriber::EnvFilter;
+    let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info"));
+    let file = dir().and_then(|dir| {
+        rotate(&dir, KEEP).ok()?;
+        File::create(current(&dir)).ok()
+    });
+    let builder = tracing_subscriber::fmt().with_env_filter(filter);
+    let _ = match file {
+        Some(file) => builder
+            .with_ansi(false)
+            .with_writer(Mutex::new(Redacting(file)))
+            .try_init(),
+        None => builder.with_writer(io::stderr).try_init(),
+    };
+}
+
+/// Show the current log in Finder.
+pub fn reveal() {
+    let Some(dir) = dir() else {
+        return;
+    };
+    let target = current(&dir);
+    let target = if target.exists() { target } else { dir };
+    if let Err(err) = std::process::Command::new("open")
+        .arg("-R")
+        .arg(&target)
+        .spawn()
+    {
+        tracing::warn!("could not reveal {}: {err}", target.display());
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{current, numbered, rotate};
+
+    #[test]
+    fn each_launch_starts_a_new_file_and_old_ones_age_out() {
+        let dir = std::env::temp_dir().join(format!("rgg-logs-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        for launch in 0..4 {
+            rotate(&dir, 2).unwrap();
+            std::fs::write(current(&dir), format!("launch {launch}")).unwrap();
+        }
+        let read = |p| std::fs::read_to_string(p).ok();
+        assert_eq!(read(current(&dir)).as_deref(), Some("launch 3"));
+        assert_eq!(read(numbered(&dir, 1)).as_deref(), Some("launch 2"));
+        assert_eq!(read(numbered(&dir, 2)).as_deref(), Some("launch 1"));
+        assert_eq!(read(numbered(&dir, 3)), None, "only two kept");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+}
