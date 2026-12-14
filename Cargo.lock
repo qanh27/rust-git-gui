@@ -1978,98 +1978,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "ferris-app"
-version = "0.0.1"
-dependencies = [
- "anyhow",
- "crossbeam-channel",
- "directories",
- "ferris-core",
- "ferris-diff",
- "ferris-graph",
- "ferris-service",
- "ferris-testutil",
- "gpui-kit",
- "image",
- "regex",
- "serde",
- "serde_json",
- "syntect",
- "toml 0.8.23",
- "tracing",
- "tracing-subscriber",
-]
-
-[[package]]
-name = "ferris-core"
-version = "0.0.1"
-dependencies = [
- "gix-hash",
- "serde",
- "serde_json",
- "smallvec",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "ferris-diff"
-version = "0.0.1"
-dependencies = [
- "ferris-core",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "ferris-git"
-version = "0.0.1"
-dependencies = [
- "ferris-core",
- "ferris-diff",
- "ferris-graph",
- "ferris-testutil",
- "gix",
- "insta",
- "proptest",
- "serde",
- "serde_json",
- "smallvec",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "ferris-graph"
-version = "0.0.1"
-dependencies = [
- "ferris-core",
- "proptest",
-]
-
-[[package]]
-name = "ferris-service"
-version = "0.0.1"
-dependencies = [
- "criterion",
- "crossbeam-channel",
- "ferris-core",
- "ferris-git",
- "ferris-graph",
- "ferris-testutil",
- "notify",
- "parking_lot 0.12.5",
- "serde_json",
- "smallvec",
- "thiserror 2.0.21",
- "tracing",
-]
-
-[[package]]
-name = "ferris-testutil"
-version = "0.0.1"
-dependencies = [
- "tempfile",
-]
-
-[[package]]
 name = "filedescriptor"
 version = "0.8.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7441,6 +7349,98 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "47b34b781b31e5d73e9fbc8689c70551fd1ade9a19e3e28cfec8580a79290cc4"
 dependencies = [
  "bytemuck",
+]
+
+[[package]]
+name = "rgg-app"
+version = "0.0.1"
+dependencies = [
+ "anyhow",
+ "crossbeam-channel",
+ "directories",
+ "gpui-kit",
+ "image",
+ "regex",
+ "rgg-core",
+ "rgg-diff",
+ "rgg-graph",
+ "rgg-service",
+ "rgg-testutil",
+ "serde",
+ "serde_json",
+ "syntect",
+ "toml 0.8.23",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "rgg-core"
+version = "0.0.1"
+dependencies = [
+ "gix-hash",
+ "serde",
+ "serde_json",
+ "smallvec",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "rgg-diff"
+version = "0.0.1"
+dependencies = [
+ "rgg-core",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "rgg-git"
+version = "0.0.1"
+dependencies = [
+ "gix",
+ "insta",
+ "proptest",
+ "rgg-core",
+ "rgg-diff",
+ "rgg-graph",
+ "rgg-testutil",
+ "serde",
+ "serde_json",
+ "smallvec",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "rgg-graph"
+version = "0.0.1"
+dependencies = [
+ "proptest",
+ "rgg-core",
+]
+
+[[package]]
+name = "rgg-service"
+version = "0.0.1"
+dependencies = [
+ "criterion",
+ "crossbeam-channel",
+ "notify",
+ "parking_lot 0.12.5",
+ "rgg-core",
+ "rgg-git",
+ "rgg-graph",
+ "rgg-testutil",
+ "serde_json",
+ "smallvec",
+ "thiserror 2.0.21",
+ "tracing",
+]
+
+[[package]]
+name = "rgg-testutil"
+version = "0.0.1"
+dependencies = [
+ "tempfile",
 ]
 
 [[package]]

@@ -1,0 +1,32 @@
+[package]
+name = "rgg-service"
+description = "Per-repository service: jobs, snapshots, watcher, events"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+rgg-core.workspace = true
+rgg-git.workspace = true
+rgg-graph.workspace = true
+crossbeam-channel.workspace = true
+parking_lot.workspace = true
+smallvec.workspace = true
+notify.workspace = true
+tracing.workspace = true
+thiserror.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+criterion.workspace = true
+rgg-testutil = { path = "../rgg-testutil" }
+
+[[bench]]
+name = "history"
+harness = false

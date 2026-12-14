@@ -1,0 +1,121 @@
+//! rust-git-gui desktop app entry point.
+
+mod actions;
+mod assets;
+mod dialogs;
+mod external;
+mod fonts;
+mod format;
+mod issue_links;
+mod logs;
+mod menus;
+mod repo_scan;
+mod repo_view;
+mod resolve;
+mod settings;
+#[cfg(feature = "snapshot")]
+mod snapshot;
+mod state;
+#[allow(dead_code)] // State-tag and diff tokens are used from M1-18/19.
+mod theme;
+mod views;
+mod widgets;
+mod windows;
+mod workspace;
+
+use gpui_kit::*;
+
+fn main() {
+    // Started by git or ssh as the askpass program: forward the prompt to
+    // the running app and print its answer, without opening a window.
+    if std::env::var_os(rgg_service::askpass::MODE_VAR).is_some() {
+        let prompt = std::env::args().nth(1).unwrap_or_default();
+        std::process::exit(rgg_service::askpass::run_client(&prompt));
+    }
+    logs::init();
+    tracing::info!("rust-git-gui {} starting", env!("CARGO_PKG_VERSION"));
+    // Folders dropped on the Dock icon arrive as file URLs, before or after
+    // launch. (The bundle's Info.plist must list folders as a document type.)
+    let (dock_tx, dock_rx) = std::sync::mpsc::channel::<Vec<String>>();
+    let app = application().with_assets(assets::AppAssets);
+    app.on_open_urls(move |urls| {
+        dock_tx.send(urls).ok();
+    });
+    app.run(move |cx| {
+        gpui_kit::init(cx);
+        settings::init(cx);
+        actions::bind_keys(cx);
+        cx.set_menus(actions::menus(&settings::get(cx).custom_actions));
+        cx.observe_global::<settings::Settings>(|cx| {
+            cx.set_menus(actions::menus(&settings::get(cx).custom_actions))
+        })
+        .detach();
+        if let Err(err) = fonts::load(cx) {
+            eprintln!("failed to load bundled fonts: {err:#}");
+        }
+        let bounds = Bounds::centered(None, size(px(1280.), px(800.)), cx);
+        let options = WindowOptions {
+            window_bounds: Some(WindowBounds::Windowed(bounds)),
+            titlebar: Some(TitlebarOptions {
+                title: Some("rust-git-gui".into()),
+                appears_transparent: true,
+                traffic_light_position: Some(point(px(14.), px(14.))),
+            }),
+            ..Default::default()
+        };
+        // Repository paths on the command line open after the saved tabs.
+        // Made absolute against the shell's folder: saved relative (`.`),
+        // the tab would reopen against wherever the app next starts.
+        let paths: Vec<std::path::PathBuf> = std::env::args_os()
+            .skip(1)
+            .map(std::path::PathBuf::from)
+            .map(|p| std::path::absolute(&p).unwrap_or(p))
+            .collect();
+        let (window, workspace) = match open_window(options, cx, |_window, cx| {
+            #[cfg(feature = "snapshot")]
+            if !snapshot::settings_screen() {
+                snapshot::schedule(_window);
+            }
+            cx.new(|cx| workspace::Workspace::new(paths, _window, cx))
+        }) {
+            Ok(opened) => opened,
+            Err(err) => {
+                eprintln!("failed to open window: {err:#}");
+                cx.quit();
+                return;
+            }
+        };
+        let dock_rx = std::sync::Arc::new(std::sync::Mutex::new(dock_rx));
+        cx.spawn(async move |cx| {
+            loop {
+                let rx = dock_rx.clone();
+                // A blocking receive, so it waits on a background thread.
+                let Ok(urls) = cx
+                    .background_executor()
+                    .spawn(async move { rx.lock().map_err(|_| ())?.recv().map_err(|_| ()) })
+                    .await
+                else {
+                    break;
+                };
+                let opened = cx.update_window(window, |_, window, cx| {
+                    for path in urls.iter().filter_map(|u| workspace::path_from_file_url(u)) {
+                        workspace.update(cx, |ws, cx| ws.open_path(path, window, cx));
+                    }
+                    window.activate_window();
+                });
+                if opened.is_err() {
+                    break;
+                }
+            }
+        })
+        .detach();
+        #[cfg(feature = "snapshot")]
+        if snapshot::settings_screen() {
+            windows::settings_window::open(cx);
+        }
+        // Snapshot runs stay in the background so they never take the keyboard.
+        if !(cfg!(feature = "snapshot") && std::env::var_os("RGG_SNAPSHOT").is_some()) {
+            cx.activate(true);
+        }
+    });
+}

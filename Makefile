@@ -1,6 +1,6 @@
 .PHONY: app dmg
 
-# Universal, ad-hoc signed ferris-git.app in target/release/bundle/.
+# Universal, ad-hoc signed rust-git-gui.app in target/release/bundle/.
 app:
 	scripts/build-app.sh
 

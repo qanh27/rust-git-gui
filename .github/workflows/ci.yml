@@ -25,8 +25,8 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Configure git for fixtures
         run: |
-          git config --global user.name "ferris-ci"
-          git config --global user.email "ci@ferris-git.invalid"
+          git config --global user.name "rgg-ci"
+          git config --global user.email "ci@rust-git-gui.invalid"
           git config --global init.defaultBranch main
       - name: fmt
         run: cargo fmt --all --check
@@ -36,7 +36,7 @@ jobs:
         run: cargo test --workspace
         env:
           # The line-staging property test runs 500 cases locally.
-          FERRIS_PROP_CASES: "10000"
+          RGG_PROP_CASES: "10000"
 
   deny:
     runs-on: ubuntu-latest

@@ -3,13 +3,13 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleName</key>
-	<string>ferris-git</string>
+	<string>rust-git-gui</string>
 	<key>CFBundleDisplayName</key>
-	<string>ferris-git</string>
+	<string>rust-git-gui</string>
 	<key>CFBundleIdentifier</key>
-	<string>dev.ferris-git.app</string>
+	<string>dev.rust-git-gui.app</string>
 	<key>CFBundleExecutable</key>
-	<string>ferris-git</string>
+	<string>rust-git-gui</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

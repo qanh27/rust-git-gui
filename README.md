@@ -1,4 +1,4 @@
-# ferris-git
+# rust-git-gui
 
 A fast, native Git GUI in the spirit of SourceTree, written in Rust with [GPUI](https://gpui.rs).
 
@@ -33,47 +33,47 @@ A fast, native Git GUI in the spirit of SourceTree, written in Rust with [GPUI](
 
 No release has been published yet. Until then, [build from source](#build-from-source). Once releases are out:
 
-Download the `.dmg` from the [latest release](https://github.com/qanh27/ferris-git/releases/latest). Open it and drag **ferris-git** to **Applications**. It runs on macOS 13 (Ventura) or later, on Apple Silicon or Intel.
+Download the `.dmg` from the [latest release](https://github.com/qanh27/rust-git-gui/releases/latest). Open it and drag **rust-git-gui** to **Applications**. It runs on macOS 13 (Ventura) or later, on Apple Silicon or Intel.
 
 ### First launch: "Open Anyway"
 
-The app is not notarized by Apple yet; that needs a paid developer account. So the first time you open it, macOS stops it with a message like *"ferris-git" cannot be opened because Apple cannot check it for malicious software* (or *Apple could not verify…*). To open it anyway:
+The app is not notarized by Apple yet; that needs a paid developer account. So the first time you open it, macOS stops it with a message like *"rust-git-gui" cannot be opened because Apple cannot check it for malicious software* (or *Apple could not verify…*). To open it anyway:
 
-1. Try to open **ferris-git** once from Applications and click **Done** (or **OK**) on the warning.
+1. Try to open **rust-git-gui** once from Applications and click **Done** (or **OK**) on the warning.
 2. Open **System Settings → Privacy & Security**.
-3. Scroll down to the message about ferris-git and click **Open Anyway**.
+3. Scroll down to the message about rust-git-gui and click **Open Anyway**.
 4. Confirm with **Open Anyway** and your password or Touch ID.
 
 You only do this once per version. If you're comfortable with Terminal, this does the same:
 
 ```sh
-xattr -dr com.apple.quarantine /Applications/ferris-git.app
+xattr -dr com.apple.quarantine /Applications/rust-git-gui.app
 ```
 
 You can check a download first against the checksum published with it:
 
 ```sh
-shasum -a 256 -c ferris-git-<version>.dmg.sha256
+shasum -a 256 -c rust-git-gui-<version>.dmg.sha256
 ```
 
-ferris-git uses the `git` already on your Mac. If you don't have it, macOS offers to install the Command Line Tools the first time it's needed, or you can install git with [Homebrew](https://brew.sh).
+rust-git-gui uses the `git` already on your Mac. If you don't have it, macOS offers to install the Command Line Tools the first time it's needed, or you can install git with [Homebrew](https://brew.sh).
 
 ## Build from source
 
 Requirements: macOS 13+, Xcode (for Metal), Rust (installed with [rustup](https://rustup.rs); `rust-toolchain.toml` pins the exact version), and `git` on your `PATH`.
 
 ```sh
-cargo run -p ferris-app            # run it
-cargo run -p ferris-app -- ~/code/my-repo   # open a repository straight away
-make app                           # universal, ad-hoc signed ferris-git.app in target/release/bundle/
+cargo run -p rgg-app            # run it
+cargo run -p rgg-app -- ~/code/my-repo   # open a repository straight away
+make app                           # universal, ad-hoc signed rust-git-gui.app in target/release/bundle/
 make dmg                           # ...and the .dmg with its checksum
 ```
 
-`make app` also writes the third-party license notices into the app (ferris-git › About ferris-git › Third-party notices), which needs [cargo-about](https://github.com/EmbarkStudios/cargo-about): `cargo install cargo-about --locked --features cli`.
+`make app` also writes the third-party license notices into the app (rust-git-gui › About rust-git-gui › Third-party notices), which needs [cargo-about](https://github.com/EmbarkStudios/cargo-about): `cargo install cargo-about --locked --features cli`.
 
 An app you build yourself isn't quarantined, so it opens without the steps above.
 
-Logs are in `~/Library/Application Support/ferris-git/logs/` (Help › Reveal Logs). Credentials in remote URLs are masked there.
+Logs are in `~/Library/Application Support/rust-git-gui/logs/` (Help › Reveal Logs). Credentials in remote URLs are masked there.
 
 ## License
 
