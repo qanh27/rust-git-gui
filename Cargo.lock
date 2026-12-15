@@ -7353,7 +7353,7 @@ dependencies = [
 
 [[package]]
 name = "rgg-app"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "anyhow",
  "crossbeam-channel",
@@ -7376,7 +7376,7 @@ dependencies = [
 
 [[package]]
 name = "rgg-core"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "gix-hash",
  "serde",
@@ -7387,7 +7387,7 @@ dependencies = [
 
 [[package]]
 name = "rgg-diff"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "rgg-core",
  "thiserror 2.0.21",
@@ -7395,7 +7395,7 @@ dependencies = [
 
 [[package]]
 name = "rgg-git"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "gix",
  "insta",
@@ -7412,7 +7412,7 @@ dependencies = [
 
 [[package]]
 name = "rgg-graph"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "proptest",
  "rgg-core",
@@ -7420,7 +7420,7 @@ dependencies = [
 
 [[package]]
 name = "rgg-service"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "criterion",
  "crossbeam-channel",
@@ -7438,7 +7438,7 @@ dependencies = [
 
 [[package]]
 name = "rgg-testutil"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "tempfile",
 ]
