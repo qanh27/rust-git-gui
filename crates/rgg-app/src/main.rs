@@ -32,8 +32,13 @@ fn main() {
         let prompt = std::env::args().nth(1).unwrap_or_default();
         std::process::exit(rgg_service::askpass::run_client(&prompt));
     }
+    // Before the log opens, or it would create the new data folder first.
+    let adopted = state::adopt_old_data_dir();
     logs::init();
     tracing::info!("rust-git-gui {} starting", env!("CARGO_PKG_VERSION"));
+    if let Some(adopted) = adopted {
+        tracing::info!("data folder from before the rename: {adopted}");
+    }
     // Folders dropped on the Dock icon arrive as file URLs, before or after
     // launch. (The bundle's Info.plist must list folders as a document type.)
     let (dock_tx, dock_rx) = std::sync::mpsc::channel::<Vec<String>>();
