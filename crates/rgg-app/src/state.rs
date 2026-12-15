@@ -260,6 +260,42 @@ pub fn default_path() -> Option<PathBuf> {
     directories::ProjectDirs::from("", "", "rust-git-gui").map(|d| d.data_dir().join("state.json"))
 }
 
+/// The app was called ferris-git until 2026-12-15 and kept its data folder
+/// (state, settings, logs) under that name. Without this, the first launch
+/// after the rename starts with no tabs, recents or settings.
+const OLD_NAME: &str = "ferris-git";
+
+/// Move the old data folder to the new name, once, before anything creates
+/// the new one. Returns what happened, for the log (which isn't open yet).
+pub fn adopt_old_data_dir() -> Option<String> {
+    if std::env::var_os("RGG_STATE_DIR").is_some() || cfg!(feature = "snapshot") {
+        return None;
+    }
+    let old = directories::ProjectDirs::from("", "", OLD_NAME)?;
+    let new = directories::ProjectDirs::from("", "", "rust-git-gui")?;
+    move_data_dir(old.data_dir(), new.data_dir())
+}
+
+/// Only when the new folder doesn't exist yet: never merge into or replace
+/// data the renamed app already wrote.
+fn move_data_dir(old: &Path, new: &Path) -> Option<String> {
+    if !old.is_dir() || new.exists() {
+        return None;
+    }
+    let moved = new
+        .parent()
+        .map_or(Ok(()), std::fs::create_dir_all)
+        .and_then(|()| std::fs::rename(old, new));
+    Some(match moved {
+        Ok(()) => format!("moved {} to {}", old.display(), new.display()),
+        Err(err) => format!(
+            "couldn't move {} to {} ({err}); it is left as it was",
+            old.display(),
+            new.display()
+        ),
+    })
+}
+
 /// A missing or unreadable file gives the default state; a broken one is
 /// moved aside (`state.json.bad-<secs>`) and logged, so the app still starts.
 pub fn load(path: &Path) -> AppState {
@@ -312,9 +348,59 @@ pub fn save(path: &Path, state: &AppState) -> std::io::Result<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::{AppState, MAX_DISCARDED, MAX_MESSAGES, MAX_RECENTS, load, matches, save};
+    use super::{
+        AppState, MAX_DISCARDED, MAX_MESSAGES, MAX_RECENTS, load, matches, move_data_dir, save,
+    };
     use rgg_core::{Backup, Oid};
     use std::path::PathBuf;
+
+    /// The first launch after the rename finds the old folder and takes it
+    /// over whole: state, settings and logs.
+    #[test]
+    fn the_old_data_folder_moves_to_the_new_name() {
+        let root = rgg_testutil::TempDir::new().unwrap();
+        let old = root.path().join("ferris-git");
+        let new = root.path().join("rust-git-gui");
+        std::fs::create_dir_all(old.join("logs")).unwrap();
+        std::fs::write(old.join("state.json"), "{}").unwrap();
+        std::fs::write(old.join("settings.toml"), "theme = 1").unwrap();
+
+        assert!(move_data_dir(&old, &new).unwrap().starts_with("moved"));
+        assert!(!old.exists());
+        assert_eq!(
+            std::fs::read_to_string(new.join("state.json")).unwrap(),
+            "{}"
+        );
+        assert_eq!(
+            std::fs::read_to_string(new.join("settings.toml")).unwrap(),
+            "theme = 1"
+        );
+        assert!(new.join("logs").is_dir());
+        // Once moved, later launches do nothing.
+        assert_eq!(move_data_dir(&old, &new), None);
+    }
+
+    /// If the renamed app already wrote its own folder, both are left alone.
+    #[test]
+    fn an_existing_new_data_folder_is_never_replaced() {
+        let root = rgg_testutil::TempDir::new().unwrap();
+        let old = root.path().join("ferris-git");
+        let new = root.path().join("rust-git-gui");
+        std::fs::create_dir_all(&old).unwrap();
+        std::fs::create_dir_all(&new).unwrap();
+        std::fs::write(old.join("state.json"), "old").unwrap();
+        std::fs::write(new.join("state.json"), "new").unwrap();
+
+        assert_eq!(move_data_dir(&old, &new), None);
+        assert_eq!(
+            std::fs::read_to_string(old.join("state.json")).unwrap(),
+            "old"
+        );
+        assert_eq!(
+            std::fs::read_to_string(new.join("state.json")).unwrap(),
+            "new"
+        );
+    }
 
     /// A read that fails for another reason than a missing file (here a
     /// folder in its place; permissions or a disk error alike) sets it aside
